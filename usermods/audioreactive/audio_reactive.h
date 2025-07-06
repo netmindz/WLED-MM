@@ -1744,6 +1744,7 @@ class AudioReactive : public Usermod {
     void transmitAudioData()
     {
       if (!udpSyncConnected) return;
+      if(maxSample5sec < 0.1f) return; // no sound, no need to transmit
       static uint8_t frameCounter = 0;
       //DEBUGSR_PRINTLN("Transmitting UDP Mic Packet");
 
