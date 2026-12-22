@@ -11305,38 +11305,28 @@ static const char _data_FX_MODE_XMASTWINKLE[] PROGMEM = "Xmas Twinkle@!,Density,
 static const char _data_RESERVED[] PROGMEM = "RSVD";
 
 // add (or replace reserved) effect mode and data into vector
-// use id==255 to find unallocated gaps (with "Reserved" data string)
+// use id==FX_ID_UNASSIGNED to find unallocated gaps (with "Reserved" data string), the effect is appended if there is no gap
 // if vector size() is smaller than id, the gap is filled with "Reserved" entries: effect IDs stored in presets stay valid
 // if id is in use, the add fails unless replace is true: the existing effect is moved to a free id then (Solid can not be replaced)
-// return the actual id used for the effect or 255 if the add failed.
-uint8_t WS2812FX::addEffect(uint8_t id, mode_ptr mode_fn, const char *mode_name, bool replace) {
-  if (id == 255) { // find empty slot
-    for (size_t i=1; i<_mode.size(); i++) if (_modeData[i] == _data_RESERVED) { id = i; break; }
-  } else {
-    while (_mode.size() <= id) {
-      _mode.push_back(&mode_static);
-      _modeData.push_back(_data_RESERVED);
-    }
-    if (_modeCount < _mode.size()) _modeCount = _mode.size();
+// id FX_ID_UNASSIGNED (255) itself is never given to an effect, its slot stays reserved when the list grows beyond it
+// return the actual id used for the effect or FX_ID_UNASSIGNED if the add failed.
+uint16_t WS2812FX::addEffect(uint16_t id, mode_ptr mode_fn, const char *mode_name, bool replace) {
+  if (id == FX_ID_UNASSIGNED) { // find empty slot
+    for (id = 1; id < _mode.size(); id++) if (id != FX_ID_UNASSIGNED && _modeData[id] == _data_RESERVED) break;
+    if (id == FX_ID_UNASSIGNED) id++; // append behind the reserved slot
   }
-  if (id < _mode.size()) {
-    if (_modeData[id] != _data_RESERVED) {
-      if (!replace || id == 0) return 255; // do not overwrite an already added effect
-      addEffect(255, _mode[id], _modeData[id]); // the existing effect is lost if the list is full
-    }
-    _mode[id]     = mode_fn;
-    _modeData[id] = mode_name;
-    return id;
-  } else if (_mode.size() < 255) { // 255 is reserved for indicating the effect wasn't added
-    _mode.push_back(mode_fn);
-    _modeData.push_back(mode_name);
-    if (_modeCount < _mode.size()) _modeCount++;
-    return _mode.size() - 1;
-  } else {
-    DEBUG_PRINT("WARNING: effect list full, could not add effect: ");
-    DEBUG_PRINTLN(FPSTR(mode_name));
-    return 255; // The vector is full so return 255
+  while (_mode.size() <= id) {
+    _mode.push_back(&mode_static);
+    _modeData.push_back(_data_RESERVED);
   }
+  _modeCount = _mode.size();
+  if (_modeData[id] != _data_RESERVED) {
+    if (!replace || id == 0) return FX_ID_UNASSIGNED; // do not overwrite an already added effect
+    addEffect(FX_ID_UNASSIGNED, _mode[id], _modeData[id]);
+  }
+  _mode[id]     = mode_fn;
+  _modeData[id] = mode_name;
+  return id;
 }
 
 void WS2812FX::setupEffectData() {
