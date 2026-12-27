@@ -29,34 +29,23 @@
 				border-radius: 25px;
 			}
 
-			img {
-				width: 950px;
-				max-width: 82%;
-				image-rendering: pixelated;
-				image-rendering: crisp-edges;
-				margin: 4vh 0 0 0;
-				animation: fi 1s;
-			}
-			
 			@keyframes fi {
 				from { opacity: 0; }
 				to   { opacity: 1; }
 			}
 	
 			.main {
-				animation: fi 1.5s .7s both;
+				animation: fi 1s .7s both;
 			}
 		</style>
 	</head>
 	<body>
-		<img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAG0AAAAcCAMAAABcWMEAAAAAPFBMVEUAAACAgIBoaGgYvPL/awDfGzvkwCBOyj7q6ur////mSGJy1GTpzEv/hzIUocy7FjBCqjXAohvWWgBEy/SDXh+FAAAAAXRSTlMAQObYZgAAAZpJREFUSMft09FugkAQhWFE0VmBovL+79qZ3ZG/g1lMSZPeeNpd0jHpx2Gleck8v4ym7nqNk8dpHOPkfh6GOLld+r55k6/jcV5ZU6dRD+tx0qiHdT9r1MO6XTR4NWzFZSt7FPOMFPMMFPP02xgcGBwYHJhyYHB1bOHQJNkKmqS1JsnyQysDNAIGRzWRsowzDM04ryY5Vs6riUgSoVwdg5usVY6kDU3SOWfRJF2eq69iKR2f+7ypyTtN0GqYPWvb4bJmC41maH5qaBY00unPH2iiqWk4kx5+t2giKe+/10za0swpHN30zHxHk84XmrxoUtOkaIszcW4EbWkW3wALGifnGu9b0dw56ApaSmj19y1n+33LQSvWQbPZzYNG0DxoxDSYptVrRZuuMYqNMYoNMYr1MRlrG09byq1CNcpRjXJejXJUoxyYyRlt42rKUH/9sm8CQDnfWdxI/tsueydUo5zOkXTjA9auyVKNchr6+cjviTvYOeErshyPDeJTjHewc8L/jllrhzY83Z0TUte2Z+8nH43Pw2z/5D+1b48xI2J3jmEUAAAAAElFTkSuQmCC">
 		<div class="main">
-			<h1>Welcome to WLED!</h1>
-			<h3>A versatile tool for controlling LEDs</h3>
-			<h4>Find out more at wled.me</h4>
+			<h1>Welcome to your new lamp</h1>
 			<b>Next steps:</b><br><br>
-			Connect to your local WiFi here!<br>
-			<button onclick="window.location.href='./settings/wifi'">WiFi settings</button><br>
+			You must connect the lamp to your own WiFi before you can use any apps to control the lamp.<br>
+			On the next screen, click "Scan for WiFi", select your WiFi, enter your password and click "Save & Connect".<br>
+			<button onclick="window.location.href='./settings/wifi'">Proceed to WiFi settings</button><br>
 			<i>Just trying this out in AP mode?</i><br>
 			<button onclick="window.location.href='./?sliders'">To the controls!</button><br>
 		</div>

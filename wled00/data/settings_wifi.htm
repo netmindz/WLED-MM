@@ -5,6 +5,7 @@
 	<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
 	<title>WiFi Settings</title>
 	<style>html{visibility:hidden;background:#111}</style> <!-- dark canvas, hide unstyled content until loadResources() unhides -->
+	<style>.simple .adv{display:none}</style> <!-- advanced settings are hidden until showAdvanced() -->
 	<script>
 		// load common.js with retry on error
 		(function loadFiles() {
@@ -90,7 +91,7 @@
 				}
 
 				button.disabled = false;
-				button.textContent = "Scan";
+				button.textContent = "Scan for WiFi";
 			});
 		}
 		// replace WiFi select with custom SSID input field again
@@ -133,13 +134,13 @@ Identity:<br><input type="text" id="EI${i}" name="EI${i}" maxlength="64" value="
 Network name (SSID${i==0?", empty to not connect":""}):<br><input type="text" id="CS${i}" name="CS${i}" maxlength="32" value="${esc(ssid)}" ${i>0?"required":""}><br>
 ${encryptionTypeField}
 Network password:<br><input type="password" name="PW${i}" maxlength="64" value="${pass}"><br>
-BSSID (optional):<br><input type="text" id="BS${i}" name="BS${i}" maxlength="12" value="${bssid}"><br>
+<div class="adv">BSSID (optional):<br><input type="text" id="BS${i}" name="BS${i}" maxlength="12" value="${bssid}"><br>
 Static IP (leave at 0.0.0.0 for DHCP)${i==0?"<br>Also used by Ethernet":""}:<br>
 <input name="IP${i}0" type="number" class="s" min="0" max="255" value="${ip&0xFF}" required>.<input name="IP${i}1" type="number" class="s" min="0" max="255" value="${(ip>>8)&0xFF}" required>.<input name="IP${i}2" type="number" class="s" min="0" max="255" value="${(ip>>16)&0xFF}" required>.<input name="IP${i}3" type="number" class="s" min="0" max="255" value="${(ip>>24)&0xFF}" required><br>
 Static gateway:<br>
 <input name="GW${i}0" type="number" class="s" min="0" max="255" value="${gw&0xFF}" required>.<input name="GW${i}1" type="number" class="s" min="0" max="255" value="${(gw>>8)&0xFF}" required>.<input name="GW${i}2" type="number" class="s" min="0" max="255" value="${(gw>>16)&0xFF}" required>.<input name="GW${i}3" type="number" class="s" min="0" max="255" value="${(gw>>24)&0xFF}" required><br>
 Static subnet mask:<br>
-<input name="SN${i}0" type="number" class="s" min="0" max="255" value="${sn&0xFF}" required>.<input name="SN${i}1" type="number" class="s" min="0" max="255" value="${(sn>>8)&0xFF}" required>.<input name="SN${i}2" type="number" class="s" min="0" max="255" value="${(sn>>16)&0xFF}" required>.<input name="SN${i}3" type="number" class="s" min="0" max="255" value="${(sn>>24)&0xFF}" required></div>`;
+<input name="SN${i}0" type="number" class="s" min="0" max="255" value="${sn&0xFF}" required>.<input name="SN${i}1" type="number" class="s" min="0" max="255" value="${(sn>>8)&0xFF}" required>.<input name="SN${i}2" type="number" class="s" min="0" max="255" value="${(sn>>16)&0xFF}" required>.<input name="SN${i}3" type="number" class="s" min="0" max="255" value="${(sn>>24)&0xFF}" required></div></div>`;
 			gId("wifi_entries").insertAdjacentHTML("beforeend", b);
 			btnWiFi(i+1);
 		}
@@ -194,6 +195,11 @@ Static subnet mask:<br>
 			rC++;
 			gId('+').style.display = gId("rml").childElementCount < 10 ? 'inline' : 'none'; // can't append to list anymore, hide button
 		}
+		// reveal the settings most users do not need
+		function showAdvanced() {
+			gId("form_s").classList.remove("simple");
+			gId("advbtn").remove();
+		}
 		function E(i) {
 			const select = gId("ET"+i);
 			if (select.value === "0") {
@@ -206,7 +212,7 @@ Static subnet mask:<br>
 	</script>
 </head>
 <body>
-<form id="form_s" name="Sf" method="post">
+<form id="form_s" name="Sf" method="post" class="simple">
 	<div class="toprow">
 	<div class="helpB"><button type="button" onclick="H('features/settings/#wifi-settings')">?</button></div>
 	<button type="button" onclick="B()">Back</button><button type="submit">Save & Connect</button><hr>
@@ -214,14 +220,17 @@ Static subnet mask:<br>
 	<h2>WiFi & Network Settings</h2>
 	<div class="sec">
 		<h3>Wireless network</h3>
-		<button type="button" id="scan" onclick="N()">Scan</button><br>
+		<button type="button" id="scan" onclick="N()">Scan for WiFi</button><br>
 		<div id="wifi">
 			<div id="wifi_entries"></div>
+			<div class="adv">
 			<hr class="sml">
 			<button type="button" id="wifi_add" onclick="addWiFi()">+</button>
 			<button type="button" id="wifi_rem" onclick="remWiFi()">-</button><br>
+			</div>
 		</div>
 	</div>
+	<button type="button" id="advbtn" onclick="showAdvanced()">Show Advanced</button>
 	<div class="sec" id="ethd">
 		<h3>Ethernet Type</h3>
 		<select name="ETH">
@@ -245,7 +254,7 @@ Static subnet mask:<br>
 			<option value="16">Domraem-ETHV1</option>
 		</select><br><br>
 	</div>
-	<div class="sec">
+	<div class="sec adv">
 		<h3>DNS & mDNS</h3>
 		DNS server address:<br>
 		<input name="D0" type="number" class="s" min="0" max="255" required>.<input name="D1" type="number" class="s" min="0" max="255" required>.<input name="D2" type="number" class="s" min="0" max="255" required>.<input name="D3" type="number" class="s" min="0" max="255" required><br>
@@ -254,7 +263,7 @@ Static subnet mask:<br>
 		http:// <input type="text" name="CM" maxlength="32"> .local<br>
 		Client IP: <span class="sip"> Not connected </span> <br>
 	</div>
-	<div class="sec">
+	<div class="sec adv">
 		<h3>Configure Access Point</h3>
 		AP SSID (leave empty for no AP):<br> <input type="text" name="AS" maxlength="32"><br>
 		Hide AP name: <input type="checkbox" name="AH"><br>
@@ -270,7 +279,7 @@ Static subnet mask:<br>
 		</select><br>
 		AP IP: <span class="sip"> Not active </span><br>
 	</div>
-	<div class="sec">
+	<div class="sec adv">
 		<h3>WiFi Power</h3>
 		Force 802.11g mode (ESP8266 only): <input type="checkbox" name="FG"><br>
 		Disable WiFi sleep: <input type="checkbox" name="WS"><br>
