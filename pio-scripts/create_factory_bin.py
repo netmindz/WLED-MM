@@ -71,3 +71,7 @@ def create_factory_bin(source, target, env):
     subprocess.check_call(cmd)
 
 env.AddPostAction("$BUILD_DIR/${PROGNAME}.bin", create_factory_bin)
+# post actions are skipped if the target is taken from the build cache (build_cache_dir)
+env.NoCache("$BUILD_DIR/${PROGNAME}.bin")
+# create a new image if only the filesystem content was changed
+env.Depends("$BUILD_DIR/${PROGNAME}.bin", [str(path) for path in _collect_files(Path(env.subst("$PROJECT_DIR")), env["PIOENV"]).values()])
