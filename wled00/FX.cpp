@@ -11306,14 +11306,24 @@ static const char _data_RESERVED[] PROGMEM = "RSVD";
 
 // add (or replace reserved) effect mode and data into vector
 // use id==255 to find unallocated gaps (with "Reserved" data string)
-// if vector size() is smaller than id (single) data is appended at the end (regardless of id)
+// if vector size() is smaller than id, the gap is filled with "Reserved" entries: effect IDs stored in presets stay valid
+// if id is in use, the add fails unless replace is true: the existing effect is moved to a free id then (Solid can not be replaced)
 // return the actual id used for the effect or 255 if the add failed.
-uint8_t WS2812FX::addEffect(uint8_t id, mode_ptr mode_fn, const char *mode_name) {
+uint8_t WS2812FX::addEffect(uint8_t id, mode_ptr mode_fn, const char *mode_name, bool replace) {
   if (id == 255) { // find empty slot
     for (size_t i=1; i<_mode.size(); i++) if (_modeData[i] == _data_RESERVED) { id = i; break; }
+  } else {
+    while (_mode.size() <= id) {
+      _mode.push_back(&mode_static);
+      _modeData.push_back(_data_RESERVED);
+    }
+    if (_modeCount < _mode.size()) _modeCount = _mode.size();
   }
   if (id < _mode.size()) {
-    if (_modeData[id] != _data_RESERVED) return 255; // do not overwrite an already added effect
+    if (_modeData[id] != _data_RESERVED) {
+      if (!replace || id == 0) return 255; // do not overwrite an already added effect
+      addEffect(255, _mode[id], _modeData[id]); // the existing effect is lost if the list is full
+    }
     _mode[id]     = mode_fn;
     _modeData[id] = mode_name;
     return id;
