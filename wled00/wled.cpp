@@ -228,8 +228,16 @@ void WLED::loop()
     configNeedsWrite = true;
   }
   if (loadLedmap >= 0) {
+    const unsigned oldWidth = Segment::maxWidth, oldHeight = Segment::maxHeight;
     strip.deserializeMap(loadLedmap);
     loadLedmap = -1;
+    if (Segment::maxWidth != oldWidth || Segment::maxHeight != oldHeight) {
+      // ledmap has different dimensions: a single segment follows the new size, multiple segments are only clipped
+      if (strip.getActiveSegmentsNum() == 1) {
+        Segment &seg = strip.getSegment(strip.getLastActiveSegmentId());
+        seg.setGeometry(0, Segment::maxWidth, seg.grouping, seg.spacing, seg.offset, 0, Segment::maxHeight, seg.map1D2D);
+      } else strip.fixInvalidSegments();
+    }
   }
   yield();
   if (configNeedsWrite) serializeConfigToFS();

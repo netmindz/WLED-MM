@@ -2123,7 +2123,8 @@ bool WS2812FX::deserializeMap(unsigned n) {
 
   JsonObject root = pDoc->as<JsonObject>();
   // if we are loading default ledmap (at boot) set matrix width and height from the ledmap (compatible with WLED MM ledmaps)
-  if (n == 0 && (!root["width"].isNull() || !root["height"].isNull())) {
+  // other ledmaps can change the dimensions of an existing matrix, the caller has to adjust segments afterwards
+  if ((n == 0 && (!root["width"].isNull() || !root["height"].isNull())) || (isMatrix && root["width"].as<int>() > 1 && root["height"].as<int>() > 1)) {
     Segment::maxWidth  = min(max(root["width"].as<int>(), 1), 255);
     Segment::maxHeight = min(max(root["height"].as<int>(), 1), 255);
     isMatrix = true;
