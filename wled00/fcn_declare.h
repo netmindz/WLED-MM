@@ -257,6 +257,7 @@ void handleOverlayDraw();
 
 //playlist.cpp
 void shufflePlaylist();
+void suspendPlaylist();
 void unloadPlaylist();
 int16_t loadPlaylist(JsonObject playlistObject, byte presetId = 0);
 void handlePlaylist();
