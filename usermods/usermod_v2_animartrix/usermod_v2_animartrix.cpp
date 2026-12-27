@@ -320,12 +320,15 @@ void mode_Rotating_Blob() {
 }
 
 struct AnimartrixEffect {
-  uint8_t id; // used with ANIMARTRIX_FIXED_IDS only
+  uint16_t id; // used with ANIMARTRIX_FIXED_IDS only
   void (*modeFn)();
   const char *modeData;
 };
 
 // The IDs are the ones used by MilliWatt lamps running WLED-MM. Presets store effect IDs: do not renumber.
+// Built-in effects using one of these IDs are moved to ANIMARTRIX_MOVED_ID + table index: do not change the order, only append.
+static constexpr uint16_t ANIMARTRIX_MOVED_ID = 256;
+
 static const AnimartrixEffect animartrixEffects[] = {
   {53, &mode_Module_Experiment10, _data_FX_mode_Module_Experiment10},
   {114, &mode_Module_Experiment9, _data_FX_mode_Module_Experiment9},
@@ -398,12 +401,9 @@ class AnimartrixUsermod : public Usermod {
     void setup() {
 
 #ifdef ANIMARTRIX_FIXED_IDS
-      // use free IDs first, then replace built-in effects: these are moved to the remaining free IDs
-      for (const bool replace : {false, true}) {
-        for (const AnimartrixEffect &effect : animartrixEffects) {
-          if (strip.getModeData(effect.id) == effect.modeData) continue; // already added
-          strip.addEffect(effect.id, effect.modeFn, effect.modeData, replace);
-        }
+      uint16_t movedId = ANIMARTRIX_MOVED_ID;
+      for (const AnimartrixEffect &effect : animartrixEffects) {
+        strip.addEffect(effect.id, effect.modeFn, effect.modeData, movedId++);
       }
 #else
       for (const AnimartrixEffect &effect : animartrixEffects) strip.addEffect(255, effect.modeFn, effect.modeData);
